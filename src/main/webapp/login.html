@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f5ef" />
+    <title>Sign in | SpendWise</title>
+    <link rel="stylesheet" href="./login.css" />
+    <script type="module" src="./login.js"></script>
+  </head>
+  <body>
+    <main class="login-layout">
+      <a class="login-brand" href="./login.html">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>SpendWise</span>
+      </a>
+      <section class="login-panel" aria-labelledby="login-title">
+        <p class="eyebrow">PERSONAL FINANCE</p>
+        <h1 id="login-title">Welcome back</h1>
+        <p class="login-copy">Sign in to your SpendWise workspace.</p>
+        <form id="login-form">
+          <div class="login-field">
+            <label for="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div class="login-field">
+            <label for="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <p id="login-message" class="login-message" role="alert"></p>
+          <button type="submit" id="login-submit">Sign in</button>
+        </form>
+      </section>
+      <p class="login-footer">SpendWise <span>Secure session sign-in</span></p>
+    </main>
+  </body>
+</html>

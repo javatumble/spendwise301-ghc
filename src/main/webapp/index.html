@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2f5ef" />
+    <title>SpendWise | Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#dashboard" aria-label="SpendWise dashboard">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>SpendWise</span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a class="active" href="#dashboard" aria-current="page">Dashboard</a>
+        <a href="#entries">Entries</a>
+        <a href="#accounts">Accounts</a>
+        <a href="#categories">Categories</a>
+        <a href="#budgets">Budgets</a>
+      </nav>
+      <div class="profile" aria-label="Personal finance workspace">
+        <span class="profile-dot" aria-hidden="true"></span>
+        <span id="current-user-label">My finances</span>
+        <button id="logout-button" class="text-button" type="button">
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <main id="dashboard" class="page-shell">
+      <section class="page-heading" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">YOUR MONEY, IN VIEW</p>
+          <h1 id="page-title">Dashboard</h1>
+          <p class="heading-copy">
+            A clear look at what has been moving lately.
+          </p>
+        </div>
+        <div class="period-label">
+          <span class="period-indicator" aria-hidden="true"></span>Recent
+          activity
+        </div>
+      </section>
+
+      <section class="summary-section" aria-labelledby="summary-title">
+        <div class="summary-heading">
+          <div>
+            <p class="eyebrow">MONTHLY OVERVIEW</p>
+            <h2 id="summary-title">
+              Cash flow <span id="summary-month-label"></span>
+            </h2>
+          </div>
+          <div class="month-control">
+            <label for="summary-month">Month</label>
+            <input id="summary-month" type="month" />
+          </div>
+        </div>
+        <div class="summary-metrics" aria-live="polite">
+          <article class="summary-metric income-metric">
+            <span>Income</span>
+            <strong id="monthly-income">--</strong>
+          </article>
+          <article class="summary-metric expense-metric">
+            <span>Expenses</span>
+            <strong id="monthly-expenses">--</strong>
+          </article>
+          <article class="summary-metric net-metric">
+            <span>Net</span>
+            <strong id="monthly-net">--</strong>
+          </article>
+        </div>
+        <div class="summary-details">
+          <section
+            class="summary-list"
+            aria-labelledby="category-spending-title"
+          >
+            <h3 id="category-spending-title">Spending by category</h3>
+            <ul id="category-spending-list" class="spending-list">
+              <li class="summary-empty">Loading category spending...</li>
+            </ul>
+          </section>
+          <section
+            class="summary-list"
+            aria-labelledby="account-balances-title"
+          >
+            <h3 id="account-balances-title">Account balances</h3>
+            <ul id="account-balances-list" class="balance-list">
+              <li class="summary-empty">Loading account balances...</li>
+            </ul>
+          </section>
+        </div>
+        <p id="summary-status" class="summary-status" role="status"></p>
+      </section>
+
+      <section
+        class="management-section"
+        id="accounts"
+        aria-labelledby="accounts-title"
+      >
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ACCOUNTS</p>
+            <h2 id="accounts-title">Manage accounts</h2>
+          </div>
+        </div>
+        <form id="account-form" class="management-form">
+          <input id="account-edit-id" name="id" type="hidden" />
+          <div class="management-fields">
+            <div class="filter-field">
+              <label for="account-name">Name</label>
+              <input
+                id="account-name"
+                name="name"
+                minlength="2"
+                maxlength="50"
+                required
+              />
+            </div>
+            <div class="filter-field">
+              <label for="account-type">Type</label>
+              <select id="account-type" name="accountType" required>
+                <option value="BANK">Bank</option>
+                <option value="CASH">Cash</option>
+                <option value="CREDIT_CARD">Credit card</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="account-opening-balance">Opening balance</label>
+              <input
+                id="account-opening-balance"
+                name="openingBalance"
+                type="number"
+                step="0.01"
+                required
+              />
+            </div>
+            <label class="check-field" for="account-active">
+              <input
+                id="account-active"
+                name="active"
+                type="checkbox"
+                checked
+              />
+              Active
+            </label>
+            <div class="management-actions">
+              <button class="filter-button" type="submit">Save account</button>
+              <button
+                class="text-button cancel-edit"
+                type="button"
+                data-cancel="account"
+                hidden
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+          <p class="management-message" id="account-message" role="status"></p>
+        </form>
+        <div class="management-list-wrap">
+          <table class="management-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Opening balance</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="accounts-body">
+              <tr>
+                <td class="table-message" colspan="5">Loading accounts...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section
+        class="management-section"
+        id="categories"
+        aria-labelledby="categories-title"
+      >
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CATEGORIES</p>
+            <h2 id="categories-title">Manage categories</h2>
+          </div>
+        </div>
+        <form id="category-form" class="management-form">
+          <input id="category-edit-id" name="id" type="hidden" />
+          <div class="management-fields">
+            <div class="filter-field">
+              <label for="category-name">Name</label>
+              <input
+                id="category-name"
+                name="name"
+                minlength="2"
+                maxlength="40"
+                required
+              />
+            </div>
+            <div class="filter-field">
+              <label for="category-kind">Kind</label>
+              <select id="category-kind" name="kind" required>
+                <option value="EXPENSE">Expense</option>
+                <option value="INCOME">Income</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="category-color">Color</label>
+              <input
+                id="category-color"
+                name="color"
+                type="color"
+                value="#64816f"
+              />
+            </div>
+            <div class="management-actions">
+              <button class="filter-button" type="submit">Save category</button>
+              <button
+                class="text-button cancel-edit"
+                type="button"
+                data-cancel="category"
+                hidden
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+          <p class="management-message" id="category-message" role="status"></p>
+        </form>
+        <div class="management-list-wrap">
+          <table class="management-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Kind</th>
+                <th>Color</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="categories-body">
+              <tr>
+                <td class="table-message" colspan="4">Loading categories...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section
+        class="management-section"
+        id="budgets"
+        aria-labelledby="budgets-title"
+      >
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MONTHLY LIMITS</p>
+            <h2 id="budgets-title">Budgets</h2>
+          </div>
+        </div>
+        <form id="budget-form" class="management-form">
+          <input
+            id="budget-edit-category-id"
+            name="originalCategoryId"
+            type="hidden"
+          />
+          <div class="management-fields">
+            <div class="filter-field">
+              <label for="budget-category">Expense category</label>
+              <select id="budget-category" name="categoryId" required>
+                <option value="">Choose a category</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="budget-limit">Monthly limit</label>
+              <input
+                id="budget-limit"
+                name="monthlyLimit"
+                type="number"
+                min="1"
+                step="0.01"
+                required
+              />
+            </div>
+            <div class="filter-field">
+              <label for="budget-alert">Alert at (%)</label>
+              <input
+                id="budget-alert"
+                name="alertPercent"
+                type="number"
+                min="1"
+                max="100"
+                value="80"
+                required
+              />
+            </div>
+            <div class="management-actions">
+              <button class="filter-button" type="submit">Save budget</button>
+              <button
+                class="text-button cancel-edit"
+                type="button"
+                data-cancel="budget"
+                hidden
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+          <p class="management-message" id="budget-message" role="status"></p>
+        </form>
+        <div id="budget-list" class="budget-list">
+          <p class="summary-empty">Loading budgets...</p>
+        </div>
+      </section>
+
+      <section class="new-entry-section" aria-labelledby="new-entry-title">
+        <div class="new-entry-heading">
+          <div>
+            <p class="eyebrow">ADD TO YOUR LEDGER</p>
+            <h2 id="new-entry-title">New entry</h2>
+          </div>
+        </div>
+        <form id="new-entry-form">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="accountId">Account</label>
+              <select
+                id="accountId"
+                name="accountId"
+                required
+                aria-describedby="accountId-error"
+                disabled
+              >
+                <option value="">Loading accounts...</option>
+              </select>
+              <p class="field-error" id="accountId-error"></p>
+            </div>
+            <div class="form-field">
+              <label for="entryType">Type</label>
+              <select
+                id="entryType"
+                name="entryType"
+                required
+                aria-describedby="entryType-error"
+              >
+                <option value="EXPENSE">Expense</option>
+                <option value="INCOME">Income</option>
+              </select>
+              <p class="field-error" id="entryType-error"></p>
+            </div>
+            <div class="form-field">
+              <label for="categoryId">Category</label>
+              <select
+                id="categoryId"
+                name="categoryId"
+                required
+                aria-describedby="categoryId-error"
+                disabled
+              >
+                <option value="">Loading categories...</option>
+              </select>
+              <p class="field-error" id="categoryId-error"></p>
+            </div>
+            <div class="form-field">
+              <label for="amount">Amount</label>
+              <input
+                id="amount"
+                name="amount"
+                type="number"
+                min="0.01"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="0.00"
+                required
+                aria-describedby="amount-error"
+              />
+              <p class="field-error" id="amount-error"></p>
+            </div>
+            <div class="form-field">
+              <label for="entryDate">Date</label>
+              <input
+                id="entryDate"
+                name="entryDate"
+                type="date"
+                required
+                aria-describedby="entryDate-error"
+              />
+              <p class="field-error" id="entryDate-error"></p>
+            </div>
+            <div class="form-field">
+              <label for="merchant">Merchant</label>
+              <input
+                id="merchant"
+                name="merchant"
+                type="text"
+                maxlength="80"
+                autocomplete="organization"
+                aria-describedby="merchant-error"
+              />
+              <p class="field-error" id="merchant-error"></p>
+            </div>
+            <div class="form-field form-field-wide">
+              <label for="description">Description</label>
+              <textarea
+                id="description"
+                name="description"
+                maxlength="200"
+                rows="1"
+                aria-describedby="description-error"
+              ></textarea>
+              <p class="field-error" id="description-error"></p>
+            </div>
+          </div>
+          <div class="form-actions">
+            <p
+              class="form-message"
+              id="form-message"
+              role="status"
+              aria-live="polite"
+            ></p>
+            <button class="submit-button" type="submit">Save entry</button>
+            <button
+              class="text-button cancel-edit"
+              id="cancel-entry-edit"
+              type="button"
+              hidden
+            >
+              Cancel edit
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="filters-section" aria-label="Filter entries">
+        <form id="entry-filters" class="filter-grid">
+          <div class="filter-field">
+            <label for="filter-from">From</label>
+            <input id="filter-from" name="from" type="date" />
+          </div>
+          <div class="filter-field">
+            <label for="filter-to">To</label>
+            <input id="filter-to" name="to" type="date" />
+          </div>
+          <div class="filter-field">
+            <label for="filter-accountId">Account</label>
+            <select id="filter-accountId" name="accountId">
+              <option value="">All accounts</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="filter-categoryId">Category</label>
+            <select id="filter-categoryId" name="categoryId">
+              <option value="">All categories</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="filter-entryType">Type</label>
+            <select id="filter-entryType" name="entryType">
+              <option value="">All types</option>
+              <option value="EXPENSE">Expense</option>
+              <option value="INCOME">Income</option>
+            </select>
+          </div>
+          <div class="filter-field merchant-filter">
+            <label for="filter-merchant">Merchant</label>
+            <input
+              id="filter-merchant"
+              name="merchant"
+              type="search"
+              placeholder="Search merchant"
+            />
+          </div>
+          <div class="filter-field">
+            <label for="filter-sort">Sort by</label>
+            <select id="filter-sort" name="sort">
+              <option value="date">Date</option>
+              <option value="amount">Amount</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="filter-direction">Order</label>
+            <select id="filter-direction" name="direction">
+              <option value="desc">Newest / highest</option>
+              <option value="asc">Oldest / lowest</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="filter-size">Rows</label>
+            <select id="filter-size" name="size">
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+          <button class="filter-button" type="submit">Apply filters</button>
+        </form>
+      </section>
+
+      <section
+        class="activity-section"
+        id="entries"
+        aria-labelledby="activity-title"
+      >
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">LEDGER</p>
+            <h2 id="activity-title">Entries</h2>
+          </div>
+          <span class="entry-count" id="entry-count" aria-live="polite"
+            >Loading</span
+          >
+          <a id="csv-export" class="export-link" href="./api/entries/export"
+            >Download CSV</a
+          >
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Description</th>
+                <th scope="col">Account</th>
+                <th scope="col">Category</th>
+                <th scope="col">Date</th>
+                <th scope="col" class="amount-heading">Amount</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="entries-body">
+              <tr>
+                <td class="table-message" colspan="6">
+                  Loading recent entries...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-status" id="table-status" role="status"></p>
+        <div class="pagination" aria-label="Entry pages">
+          <span id="results-range">No entries</span>
+          <div class="pagination-controls">
+            <button
+              id="previous-page"
+              type="button"
+              aria-label="Previous page"
+              disabled
+            >
+              Previous
+            </button>
+            <span id="page-label">Page 0 of 0</span>
+            <button
+              id="next-page"
+              type="button"
+              aria-label="Next page"
+              disabled
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+      <footer class="page-footer">
+        <span>SpendWise</span><span>Make every entry count.</span>
+      </footer>
+    </main>
+  </body>
+</html>
